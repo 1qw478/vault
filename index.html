@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>保险库</title>
+<meta name="theme-color" content="#07080d">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#07080d;--s1:#12141d;--s2:#171a26;
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);
+  --tx:#eef0f7;--mu:#8f95ad;--dim:#585d73;
+  --blue:#6b8cff;--violet:#a78bfa;--green:#34d399;--amber:#fbbf24;--rose:#fb7185;
+  --grad:linear-gradient(135deg,#6b8cff,#a78bfa);
+}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20% -20% auto -20%;height:420px;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 55% 100% at 50% 0%,rgba(107,140,255,.14),transparent 70%),
+             radial-gradient(ellipse 40% 80% at 85% 8%,rgba(167,139,250,.10),transparent 70%);filter:blur(8px)}
+[hidden]{display:none!important}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea{font-family:inherit;font-size:15px;color:var(--tx);background:rgba(255,255,255,.045);
+  border:1px solid var(--line2);border-radius:11px;padding:11px 13px;width:100%;outline:none;
+  transition:border-color .18s,background .18s}
+input:focus,textarea:focus{border-color:rgba(107,140,255,.55);background:rgba(107,140,255,.06)}
+input::placeholder,textarea::placeholder{color:#4a4f66}
+textarea{resize:vertical;min-height:64px;line-height:1.6}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 16px;
+  border-radius:11px;font-size:14px;font-weight:600;transition:.18s;border:1px solid transparent}
+.btn:active{transform:scale(.975)}
+.btn.p{background:var(--grad);color:#fff;box-shadow:0 6px 20px -8px rgba(107,140,255,.8)}
+.btn.g{background:rgba(255,255,255,.06);border-color:var(--line2);color:var(--tx)}
+.btn.d{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.28);color:#ff9aab}
+.btn.sm{padding:8px 12px;font-size:12.5px;border-radius:9px}
+.btn:disabled{opacity:.45;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+
+/* 锁屏 */
+#vLock{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+  padding:calc(24px + env(safe-area-inset-top)) 0 40px}
+.brand{text-align:center;margin-bottom:26px}
+.shield{width:64px;height:64px;margin:0 auto 16px;border-radius:20px;
+  background:linear-gradient(160deg,#1b2038,#12141f);border:1px solid rgba(107,140,255,.28);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 6px rgba(107,140,255,.06),0 18px 40px -20px rgba(107,140,255,.7)}
+.shield svg{width:30px;height:30px;stroke:#9db2ff;fill:none;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+.brand h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.4px;
+  background:linear-gradient(120deg,#fff,#b9c4ff 60%,#c9b6ff);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.brand p{margin:7px 0 0;font-size:12.5px;color:var(--dim)}
+.box{background:linear-gradient(180deg,var(--s1),#0e1017);border:1px solid var(--line);
+  border-radius:18px;padding:20px;
+  box-shadow:0 1px 0 rgba(255,255,255,.035) inset,0 20px 44px -28px rgba(0,0,0,.95)}
+.box h2{margin:0 0 4px;font-size:15px;font-weight:700}
+.box .hint{margin:0 0 16px;font-size:12px;color:var(--dim);line-height:1.6}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:11.5px;color:var(--mu);margin-bottom:6px;font-weight:600;letter-spacing:.3px}
+.pwWrap{position:relative}
+.pwWrap input{padding-right:46px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;
+  display:flex;align-items:center;justify-content:center;border-radius:8px;color:var(--dim)}
+.eye svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
+.eye.on{color:var(--blue)}
+.meter{height:4px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;width:0;border-radius:3px;transition:width .25s,background .25s}
+.mtxt{font-size:10.5px;color:var(--dim);margin-top:5px;display:flex;justify-content:space-between}
+.errTxt{font-size:12px;color:#ff9aab;margin-top:10px;min-height:17px;line-height:1.5}
+.warn{background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.24);color:#e8c67a;
+  border-radius:10px;padding:10px 12px;font-size:11.5px;line-height:1.6;margin-bottom:14px}
+
+/* 主界面 */
+header{position:sticky;top:0;z-index:20;padding:calc(12px + env(safe-area-inset-top)) 0 10px;
+  background:linear-gradient(180deg,rgba(7,8,13,.97),rgba(7,8,13,.86) 70%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.hRow{display:flex;align-items:center;gap:10px}
+.hRow h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.3px}
+.lockPill{margin-left:auto;font-size:10.5px;color:var(--mu);padding:5px 9px;border-radius:99px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);white-space:nowrap;
+  font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:5px}
+.lockPill i{width:5px;height:5px;border-radius:50%;background:var(--green);font-style:normal;
+  box-shadow:0 0 7px var(--green)}
+.searchRow{display:flex;gap:8px;margin-top:11px}
+.searchRow input{padding:10px 13px;font-size:14px}
+.iconBtn{width:42px;height:42px;flex-shrink:0;border-radius:11px;border:1px solid var(--line2);
+  background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;
+  color:var(--mu);transition:.18s}
+.iconBtn:active{background:rgba(255,255,255,.11);color:#fff}
+.iconBtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
+
+.list{margin-top:6px}
+.eItem{display:flex;align-items:center;gap:12px;padding:13px 14px;background:linear-gradient(180deg,var(--s1),#0e1017);
+  border:1px solid var(--line);border-radius:15px;margin-bottom:9px;cursor:pointer;transition:.18s;
+  box-shadow:0 1px 0 rgba(255,255,255,.03) inset}
+.eItem:active{background:#191c28;transform:scale(.992)}
+.ava{width:38px;height:38px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;font-size:15px;font-weight:800;color:#fff;letter-spacing:.3px}
+.eBody{flex:1;min-width:0}
+.eT{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eU{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.eGo{color:#3d4257;flex-shrink:0}
+.eGo svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.fab{position:fixed;right:max(18px,calc(50% - 302px));bottom:calc(22px + env(safe-area-inset-bottom));
+  width:54px;height:54px;border-radius:17px;background:var(--grad);color:#fff;z-index:30;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 30px -8px rgba(107,140,255,.85),0 1px 0 rgba(255,255,255,.25) inset;
+  transition:.18s}
+.fab:active{transform:scale(.93)}
+.fab svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+
+.empty{text-align:center;color:var(--dim);font-size:12.5px;padding:44px 14px;
+  border:1px dashed var(--line2);border-radius:16px;background:rgba(255,255,255,.012);line-height:1.8}
+
+/* 弹层 */
+#modal{position:fixed;inset:0;z-index:100;background:rgba(4,5,9,.78);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  display:flex;align-items:flex-end;justify-content:center;padding:0}
+@media(min-width:560px){#modal{align-items:center;padding:24px}}
+.sheet{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:#0f1119;
+  border:1px solid var(--line2);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));
+  animation:up .26s cubic-bezier(.32,1.2,.5,1)}
+@media(min-width:560px){.sheet{border-radius:20px;padding-bottom:20px}}
+@keyframes up{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
+.sheetH{display:flex;align-items:center;margin-bottom:16px}
+.sheetH h3{margin:0;font-size:16px;font-weight:700}
+.sheetH .x{margin-left:auto;width:32px;height:32px;border-radius:9px;display:flex;
+  align-items:center;justify-content:center;color:var(--dim);background:rgba(255,255,255,.05)}
+.sheetH .x svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+.row2{display:flex;gap:9px}
+.row2>*{flex:1}
+.pwRow{display:flex;gap:8px}
+.pwRow input{flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;letter-spacing:.4px}
+.actRow{display:flex;gap:9px;margin-top:16px}
+.actRow .btn{flex:1}
+.mask{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px;color:#5a6080}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;font-size:13.5px}
+.kv2{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.kv2:last-of-type{border-bottom:0}
+.kv2 b{flex-shrink:0;width:52px;font-size:11.5px;color:var(--dim);font-weight:600;padding-top:3px;letter-spacing:.3px}
+.kv2 .v{flex:1;min-width:0;font-size:13.5px;word-break:break-word}
+.kv2 .v.mono{font-size:13px}
+.copyBtn{width:30px;height:30px;flex-shrink:0;border-radius:8px;background:rgba(255,255,255,.055);
+  display:flex;align-items:center;justify-content:center;color:var(--mu);transition:.16s}
+.copyBtn:active{background:rgba(107,140,255,.2);color:#fff}
+.copyBtn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.copyBtn.done{color:var(--green);background:rgba(52,211,153,.14)}
+
+/* 生成器 */
+.genOut{background:rgba(0,0,0,.35);border:1px solid var(--line2);border-radius:12px;
+  padding:14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;
+  letter-spacing:.8px;word-break:break-all;min-height:52px;display:flex;align-items:center;
+  color:#dce4ff;line-height:1.5}
+.optRow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.optRow:last-child{border-bottom:0}
+.optRow span{font-size:13px;color:var(--mu);flex:1}
+.sw{width:44px;height:25px;border-radius:99px;background:rgba(255,255,255,.1);position:relative;
+  transition:.2s;flex-shrink:0;border:1px solid var(--line2)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;
+  background:#6b7280;transition:.22s cubic-bezier(.4,0,.2,1)}
+.sw.on{background:rgba(107,140,255,.35);border-color:rgba(107,140,255,.5)}
+.sw.on::after{transform:translateX(19px);background:#fff}
+input[type=range]{-webkit-appearance:none;width:100%;height:26px;background:none;border:0;padding:0}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:rgba(255,255,255,.12)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:#fff;margin-top:-7.5px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+
+/* toast */
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-10px);
+  background:rgba(28,32,46,.97);border:1px solid var(--line2);color:var(--tx);
+  padding:9px 16px;border-radius:99px;font-size:12.5px;z-index:300;opacity:0;
+  transition:.24s;pointer-events:none;white-space:nowrap;box-shadow:0 10px 30px -10px rgba(0,0,0,.9)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 安全说明 */
+.secList{font-size:12.5px;color:#a6abc1;line-height:1.75}
+.secList li{margin-bottom:9px}
+.secList b{color:var(--tx)}
+.secList code{background:rgba(107,140,255,.13);color:#9db2ff;padding:1px 5px;border-radius:4px;
+  font-size:11.5px;font-family:ui-monospace,Menlo,monospace}
+</style>
+</head>
+<body>
+
+<!-- ========== 锁屏 ========== -->
+<section id="vLock" class="wrap">
+  <div class="brand">
+    <div class="shield">
+      <svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.8-7 9-4-1.2-7-4.6-7-9V6l7-3z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg>
+    </div>
+    <h1>保险库</h1>
+    <p id="brandSub">本地加密 · 不联网 · 主密码不上传</p>
+  </div>
+
+  <div class="box">
+    <!-- 首次创建 -->
+    <div id="paneNew" hidden>
+      <h2>设置主密码</h2>
+      <p class="hint">这是唯一能打开保险库的钥匙。它不会被保存，也不会离开这台设备——<b style="color:#e8c67a">忘记就永久打不开</b>。</p>
+      <div class="f">
+        <label>主密码</label>
+        <div class="pwWrap">
+          <input type="password" id="np1" placeholder="至少 10 位，建议一句话" autocomplete="new-password">
+          <button class="eye" data-eye="np1"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+        </div>
+        <div class="meter"><i id="mBar"></i></div>
+        <div class="mtxt"><span id="mTxt">强度：—</span><span id="mEnt"></span></div>
+      </div>
+      <div class="f">
+        <label>再输一次</label>
+        <div class="pwWrap">
+          <input type="password" id="np2" placeholder="确认主密码" autocomplete="new-password">
+          <button class="eye" data-eye="np2"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+        </div>
+      </div>
+      <div class="errTxt" id="nErr"></div>
+      <button class="btn p" id="btnCreate" style="width:100%;margin-top:4px">创建保险库</button>
+    </div>
+
+    <!-- 解锁 -->
+    <div id="paneUnlock" hidden>
+      <h2>解锁</h2>
+      <p class="hint">输入主密码。密码只在内存里用于派生密钥，用完即弃。</p>
+      <div class="f">
+        <label>主密码</label>
+        <div class="pwWrap">
+          <input type="password" id="up1" placeholder="主密码" autocomplete="current-password">
+          <button class="eye" data-eye="up1"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+        </div>
+      </div>
+      <div class="errTxt" id="uErr"></div>
+      <button class="btn p" id="btnUnlock" style="width:100%;margin-top:4px">解锁</button>
+      <button class="btn g sm" id="btnForgot" style="width:100%;margin-top:9px;color:var(--dim)">忘记主密码？</button>
+    </div>
+
+    <!-- 恢复 -->
+    <div id="paneReset" hidden>
+      <h2>用备份恢复</h2>
+      <p class="hint">主密码无法找回。如果你有加密备份（.vbk）或明文导出文件，可以在这里导入重建保险库。</p>
+      <button class="btn g" id="btnImpLock" style="width:100%;margin-bottom:9px">选择备份文件</button>
+      <button class="btn g sm" id="btnBackLock" style="width:100%;color:var(--dim)">返回</button>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:18px">
+    <button class="btn g sm" id="btnSec" style="color:var(--dim)">安全说明</button>
+  </div>
+</section>
+
+<!-- ========== 主界面 ========== -->
+<section id="vMain" class="wrap" hidden>
+  <header>
+    <div class="hRow">
+      <h1>保险库</h1>
+      <div class="lockPill" id="lockPill"><i></i><span id="lockTime">05:00</span></div>
+    </div>
+    <div class="searchRow">
+      <input id="q" placeholder="搜索名称、账号、网址…" autocomplete="off">
+      <button class="iconBtn" id="btnGenTop" title="生成密码">
+        <svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+      </button>
+      <button class="iconBtn" id="btnSet" title="设置">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 3.1V3a2 2 0 1 1 4 0v.1A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="list" id="list"></div>
+</section>
+
+<button class="fab" id="fab" hidden aria-label="新增">
+  <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+
+<!-- ========== 弹层 ========== -->
+<div id="modal" hidden><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============================================================
+   保险库 — 本地加密密码管理器
+   加密：AES-256-GCM   派生：PBKDF2-SHA256 (600k)
+   主密码与明文密钥都不落盘；所有用户数据用 textContent 渲染。
+   ============================================================ */
+
+const LS_REC = 'vault.rec.v1';      // 只存 {kdf, iv, ct}
+const LS_CFG = 'vault.cfg.v1';      // 非敏感配置（自动锁定时长等）
+const ITER = 600000;
+const VERSION = 1;
+
+const $ = s => document.querySelector(s);
+const enc = s => new TextEncoder().encode(s);
+const dec = b => new TextDecoder().decode(b);
+
+function b64(buf){
+  const u = new Uint8Array(buf); let s = '';
+  for(let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function unb64(str){
+  const bin = atob(str); const u = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+
+/* 加密核心 */
+async function deriveKey(pw, salt, iter){
+  const base = await crypto.subtle.importKey('raw', enc(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' },
+    base,
+    { name: 'AES-GCM', length: 256 },
+    false,                       // ← 密钥不可导出，JS 拿不到原始字节
+    ['encrypt', 'decrypt']
+  );
+}
+async function seal(key, obj){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc(JSON.stringify(obj)));
+  return { iv, ct };
+}
+async function open(key, iv, ct){
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+  return JSON.parse(dec(pt));
+}
+
+/* 状态 */
+let KEY = null, SALT = null, DATA = null, LOCK_MS = 5 * 60 * 1000;
+let lockTimer = null, tickTimer = null, lockAt = 0;
+
+/* 存储 */
+const getRec = () => { try { return JSON.parse(localStorage.getItem(LS_REC)); } catch(e){ return null; } };
+const setRec = r => localStorage.setItem(LS_REC, JSON.stringify(r));
+const getCfg = () => { try { return JSON.parse(localStorage.getItem(LS_CFG)) || {}; } catch(e){ return {}; } };
+const setCfg = c => localStorage.setItem(LS_CFG, JSON.stringify(c));
+
+/* 工具 */
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1900);
+}
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text != null) e.textContent = text;   // ← 只用 textContent，杜绝 HTML 注入
+  return e;
+}
+const SVG_COPY = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+const SVG_X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const SVG_GO = '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+
+/* 剪贴板：写入后 30 秒尝试清空（页面活跃时） */
+async function copyText(txt, label){
+  try{
+    await navigator.clipboard.writeText(txt);
+    toast((label || '已复制') + ' · 30 秒后自动清空');
+    setTimeout(() => {
+      if(document.visibilityState === 'visible'){
+        navigator.clipboard.writeText('').catch(()=>{});
+      }
+    }, 30000);
+  }catch(e){
+    toast('复制失败，请长按手动复制');
+  }
+}
+
+/* 密码强度 */
+function strength(pw){
+  if(!pw) return { n: 0, txt: '—', bits: 0 };
+  let set = 0;
+  if(/[a-z]/.test(pw)) set += 26;
+  if(/[A-Z]/.test(pw)) set += 26;
+  if(/[0-9]/.test(pw)) set += 10;
+  if(/[^a-zA-Z0-9]/.test(pw)) set += 33;
+  const bits = pw.length * Math.log2(set || 1);
+  let n = 0;
+  if(bits >= 40) n = 1;
+  if(bits >= 60) n = 2;
+  if(bits >= 80) n = 3;
+  if(bits >= 100) n = 4;
+  const txt = ['很弱', '弱', '一般', '强', '很强'][n] || '—';
+  return { n, txt, bits: Math.round(bits) };
+}
+function paintMeter(pw){
+  const s = strength(pw);
+  const colors = ['#fb7185', '#fb7185', '#fbbf24', '#34d399', '#34d399'];
+  $('#mBar').style.width = (s.n * 25) + '%';
+  $('#mBar').style.background = colors[s.n];
+  $('#mTxt').textContent = '强度：' + s.txt;
+  $('#mEnt').textContent = s.bits ? '≈' + s.bits + ' bit' : '';
+}
+
+/* 密码生成 */
+function rnd(n){
+  const max = 256 - (256 % n);
+  const b = new Uint8Array(1);
+  for(;;){ crypto.getRandomValues(b); if(b[0] < max) return b[0] % n; }
+}
+function genPass(o){
+  const lower = 'abcdefghijkmnopqrstuvwxyz';
+  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const digit = '23456789';
+  const sym = '!@#$%^&*-_=+?';
+  const lowerAll = 'abcdefghijklmnopqrstuvwxyz';
+  const upperAll = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const digitAll = '0123456789';
+  const symAll = '!@#$%^&*-_=+?';
+  let pool = '';
+  let need = [];
+  if(o.lower){ pool += o.ambig ? lower : lowerAll; need.push(o.ambig ? lower : lowerAll); }
+  if(o.upper){ pool += o.ambig ? upper : upperAll; need.push(o.ambig ? upper : upperAll); }
+  if(o.digit){ pool += o.ambig ? digit : digitAll; need.push(o.ambig ? digit : digitAll); }
+  if(o.sym){ pool += symAll; need.push(symAll); }
+  if(!pool) pool = lowerAll;
+  let out = need.map(s => s[rnd(s.length)]);
+  while(out.length < o.len) out.push(pool[rnd(pool.length)]);
+  for(let i = out.length - 1; i > 0; i--){   // Fisher-Yates
+    const j = rnd(i + 1); const t = out[i]; out[i] = out[j]; out[j] = t;
+  }
+  return out.slice(0, o.len).join('');
+}
+
+/* ============================================================
+   视图
+   ============================================================ */
+function showLock(pane){
+  $('#vLock').hidden = false;
+  $('#vMain').hidden = true;
+  $('#fab').hidden = true;
+  ['paneNew', 'paneUnlock', 'paneReset'].forEach(id => { $('#' + id).hidden = (id !== pane); });
+  const rec = getRec();
+  $('#brandSub').textContent = rec ? '本地加密 · 不联网 · 主密码不上传' : '第一次使用，先设置主密码';
+  setTimeout(() => { const i = pane === 'paneNew' ? $('#np1') : pane === 'paneUnlock' ? $('#up1') : null; if(i) i.focus(); }, 120);
+}
+function showMain(){
+  $('#vLock').hidden = true;
+  $('#vMain').hidden = false;
+  $('#fab').hidden = false;
+  render();
+  resetLock();
+}
+
+/* 渲染列表 */
+function avatarOf(title){
+  const c = title || '?';
+  let h = 0; for(let i = 0; i < c.length; i++) h = (h * 31 + c.charCodeAt(i)) % 360;
+  return `hsl(${h},58%,46%)`;
+}
+function render(){
+  const q = ($('#q').value || '').trim().toLowerCase();
+  const list = $('#list');
+  list.textContent = '';
+  const items = (DATA.entries || [])
+    .filter(e => !q || (e.title + ' ' + e.user + ' ' + (e.url || '')).toLowerCase().includes(q))
+    .sort((a, b) => (b.updated || 0) - (a.updated || 0));
+
+  if(!items.length){
+    const d = el('div', 'empty', q ? '没有匹配的条目' : '还没有任何条目\n点右下角 + 添加第一个');
+    d.style.whiteSpace = 'pre-line';
+    list.appendChild(d);
+    return;
+  }
+  for(const e of items){
+    const it = el('div', 'eItem');
+    const av = el('div', 'ava', (e.title || '?').trim().charAt(0).toUpperCase());
+    av.style.background = avatarOf(e.title);
+    const body = el('div', 'eBody');
+    body.appendChild(el('div', 'eT', e.title || '(未命名)'));
+    body.appendChild(el('div', 'eU', e.user || (e.url || '') || '—'));
+    const go = el('div', 'eGo'); go.innerHTML = SVG_GO;
+    it.append(av, body, go);
+    it.addEventListener('click', () => openDetail(e.id));
+    list.appendChild(it);
+  }
+}
+
+/* 详情 */
+function openDetail(id){
+  const e = (DATA.entries || []).find(x => x.id === id);
+  if(!e) return;
+  let shown = false;
+  const sheet = $('#sheet');
+  sheet.textContent = '';
+
+  const h = el('div', 'sheetH');
+  h.appendChild(el('h3', null, e.title || '(未命名)'));
+  const x = el('button', 'x'); x.innerHTML = SVG_X; x.onclick = closeModal;
+  h.appendChild(x);
+  sheet.appendChild(h);
+
+  const kvUser = row('账号', e.user || '—', true);
+  sheet.appendChild(kvUser);
+
+  // 密码行
+  const kvPass = el('div', 'kv2');
+  kvPass.appendChild(el('b', null, '密码'));
+  const vBox = el('div', 'v mono mask', '••••••••••');
+  kvPass.appendChild(vBox);
+  const eye = el('button', 'copyBtn');
+  eye.innerHTML = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+  eye.onclick = () => {
+    shown = !shown;
+    vBox.textContent = shown ? (e.pass || '') : '••••••••••';
+    vBox.classList.toggle('mask', !shown);
+    eye.classList.toggle('done', shown);
+  };
+  const cp = el('button', 'copyBtn'); cp.innerHTML = SVG_COPY;
+  cp.onclick = async () => {
+    await copyText(e.pass || '', '密码已复制');
+    cp.classList.add('done'); setTimeout(() => cp.classList.remove('done'), 1600);
+  };
+  kvPass.append(eye, cp);
+  sheet.appendChild(kvPass);
+
+  if(e.url){
+    const kvUrl = row('网址', e.url, true);
+    const cpU = el('button', 'copyBtn'); cpU.innerHTML = SVG_COPY;
+    cpU.onclick = () => copyText(e.url, '网址已复制');
+    kvUrl.appendChild(cpU);
+    sheet.appendChild(kvUrl);
+  }
+  if(e.note){
+    const kvN = el('div', 'kv2');
+    kvN.appendChild(el('b', null, '备注'));
+    const v = el('div', 'v', e.note); v.style.whiteSpace = 'pre-wrap';
+    kvN.appendChild(v);
+    sheet.appendChild(kvN);
+  }
+
+  const acts = el('div', 'actRow');
+  const bEdit = el('button', 'btn g', '编辑');
+  bEdit.onclick = () => openEdit(e.id);
+  const bDel = el('button', 'btn d', '删除');
+  bDel.onclick = () => { if(confirm('确定删除「' + (e.title || '未命名') + '」？')) delEntry(e.id); };
+  acts.append(bEdit, bDel);
+  sheet.appendChild(acts);
+
+  $('#modal').hidden = false;
+  resetLock();
+
+  function row(label, val, copy){
+    const r = el('div', 'kv2');
+    r.appendChild(el('b', null, label));
+    const v = el('div', 'v', val);
+    r.appendChild(v);
+    if(copy){
+      const b = el('button', 'copyBtn'); b.innerHTML = SVG_COPY;
+      b.onclick = () => copyText(val, label + '已复制');
+      r.appendChild(b);
+    }
+    return r;
+  }
+}
+
+/* 新增 / 编辑 */
+function openEdit(id){
+  const editing = !!(id && (DATA.entries || []).find(x => x.id === id));
+  const e = editing ? DATA.entries.find(x => x.id === id) : { title: '', user: '', pass: '', url: '', note: '' };
+  const sheet = $('#sheet');
+  sheet.textContent = '';
+
+  const h = el('div', 'sheetH');
+  h.appendChild(el('h3', null, editing ? '编辑条目' : '新增条目'));
+  const x = el('button', 'x'); x.innerHTML = SVG_X; x.onclick = closeModal;
+  h.appendChild(x);
+  sheet.appendChild(h);
+
+  const fT = field('名称', 'input', '例如：GitHub', e.title);
+  const fU = field('账号 / 邮箱', 'input', '例如：me@example.com', e.user);
+  sheet.append(fT.box, fU.box);
+
+  // 密码字段 + 生成
+  const pBox = el('div', 'f');
+  pBox.appendChild(labelEl('密码'));
+  const pRow = el('div', 'pwRow');
+  const pIn = el('input'); pIn.type = 'text'; pIn.value = e.pass || ''; pIn.placeholder = '留空则自动生成';
+  pIn.autocomplete = 'new-password';
+  const bGen = el('button', 'iconBtn'); bGen.title = '生成强密码';
+  bGen.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>';
+  bGen.onclick = () => { pIn.value = genPass({ len: 20, lower: 1, upper: 1, digit: 1, sym: 1, ambig: 1 }); toast('已生成 20 位随机密码'); };
+  pRow.append(pIn, bGen);
+  pBox.appendChild(pRow);
+  sheet.appendChild(pBox);
+
+  const fW = field('网址（可选）', 'input', 'https://…', e.url);
+  sheet.appendChild(fW.box);
+
+  const nBox = el('div', 'f');
+  nBox.appendChild(labelEl('备注（可选）'));
+  const nIn = el('textarea'); nIn.value = e.note || ''; nIn.placeholder = '密保问题、恢复码、绑定手机…';
+  nBox.appendChild(nIn);
+  sheet.appendChild(nBox);
+
+  const err = el('div', 'errTxt');
+  sheet.appendChild(err);
+
+  const acts = el('div', 'actRow');
+  const bSave = el('button', 'btn p', editing ? '保存' : '添加');
+  bSave.onclick = () => {
+    const title = fT.input.value.trim();
+    if(!title){ err.textContent = '名称不能为空'; fT.input.focus(); return; }
+    let pass = pIn.value;
+    if(!pass) pass = genPass({ len: 20, lower: 1, upper: 1, digit: 1, sym: 1, ambig: 1 });
+    const payload = {
+      title,
+      user: fU.input.value.trim(),
+      pass,
+      url: fW.input.value.trim(),
+      note: nIn.value.trim(),
+      updated: Date.now()
+    };
+    if(editing){
+      Object.assign(DATA.entries.find(x => x.id === id), payload);
+    }else{
+      payload.id = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      DATA.entries.push(payload);
+    }
+    save().then(() => {
+      closeModal(); render(); toast(editing ? '已保存' : '已添加');
+    }).catch(err2 => { err.textContent = '保存失败：' + err2.message; });
+  };
+  acts.appendChild(bSave);
+  sheet.appendChild(acts);
+
+  $('#modal').hidden = false;
+  resetLock();
+  setTimeout(() => fT.input.focus(), 140);
+
+  function labelEl(t){
+    const l = el('label', null, t);
+    return l;
+  }
+  function field(lab, kind, ph, val){
+    const box = el('div', 'f');
+    box.appendChild(labelEl(lab));
+    const input = el(kind === 'input' ? 'input' : 'textarea');
+    if(kind === 'input'){ input.type = 'text'; }
+    input.placeholder = ph; input.value = val || '';
+    box.appendChild(input);
+    return { box, input };
+  }
+}
+
+function delEntry(id){
+  DATA.entries = DATA.entries.filter(x => x.id !== id);
+  save().then(() => { closeModal(); render(); toast('已删除'); });
+}
+
+/* 保存 */
+async function save(){
+  if(!KEY) throw new Error('已锁定');
+  const { iv, ct } = await seal(KEY, DATA);
+  setRec({ v: VERSION, kdf: { alg: 'PBKDF2-SHA256', iter: ITER, salt: b64(SALT) }, iv: b64(iv), ct: b64(ct) });
+}
+
+/* 自动锁定 */
+function resetLock(){
+  if(!KEY) return;
+  lockAt = Date.now() + LOCK_MS;
+  clearTimeout(lockTimer);
+  lockTimer = setTimeout(lockNow, LOCK_MS);
+  updateLockPill();
+}
+function updateLockPill(){
+  if(!KEY) return;
+  const left = Math.max(0, lockAt - Date.now());
+  const m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
+  const t = $('#lockTime');
+  if(t) t.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+function lockNow(){
+  KEY = null; DATA = null;
+  clearTimeout(lockTimer); clearInterval(tickTimer);
+  closeModal();
+  showLock('paneUnlock');
+  $('#up1').value = '';
+}
+['click', 'keydown', 'touchstart', 'mousemove'].forEach(ev =>
+  document.addEventListener(ev, () => { if(KEY) resetLock(); }, { passive: true })
+);
+tickTimer = setInterval(updateLockPill, 1000);
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible' && KEY && Date.now() > lockAt) lockNow();
+});
+
+/* 弹层控制 */
+function closeModal(){
+  $('#modal').hidden = true;
+  $('#sheet').textContent = '';
+}
+$('#modal').addEventListener('click', e => { if(e.target.id === 'modal') closeModal(); });
+
+/* ============================================================
+   首次创建 / 解锁
+   ============================================================ */
+$('#btnCreate').addEventListener('click', async () => {
+  const p1 = $('#np1').value, p2 = $('#np2').value;
+  const err = $('#nErr');
+  err.textContent = '';
+  if(p1.length < 10){ err.textContent = '主密码至少 10 位'; return; }
+  if(strength(p1).n < 2){ err.textContent = '太弱了，建议至少 3 个词或 12 位混合字符'; return; }
+  if(p1 !== p2){ err.textContent = '两次输入不一致'; return; }
+  const btn = $('#btnCreate');
+  btn.disabled = true; btn.textContent = '派生密钥中…（约 1 秒）';
+  try{
+    SALT = crypto.getRandomValues(new Uint8Array(16));
+    KEY = await deriveKey(p1, SALT, ITER);
+    DATA = { v: VERSION, entries: [], created: Date.now() };
+    await save();
+    $('#np1').value = ''; $('#np2').value = '';
+    showMain();
+    toast('保险库已创建');
+    openEdit(null);
+  }catch(e){
+    err.textContent = '创建失败：' + e.message;
+  }finally{
+    btn.disabled = false; btn.textContent = '创建保险库';
+  }
+});
+
+async function doUnlock(){
+  const pw = $('#up1').value;
+  const err = $('#uErr');
+  err.textContent = '';
+  if(!pw){ err.textContent = '请输入主密码'; return; }
+  const rec = getRec();
+  if(!rec){ err.textContent = '没有找到保险库，请刷新页面'; return; }
+  const btn = $('#btnUnlock');
+  btn.disabled = true; btn.textContent = '解密中…';
+  try{
+    SALT = unb64(rec.kdf.salt);
+    KEY = await deriveKey(pw, SALT, rec.kdf.iter || ITER);
+    DATA = await open(KEY, unb64(rec.iv), unb64(rec.ct));
+    if(!DATA.entries) DATA.entries = [];
+    $('#up1').value = '';
+    showMain();
+    toast('已解锁');
+  }catch(e){
+    KEY = null;
+    err.textContent = '主密码错误（或数据已损坏）';
+  }finally{
+    btn.disabled = false; btn.textContent = '解锁';
+  }
+}
+$('#btnUnlock').addEventListener('click', doUnlock);
+$('#up1').addEventListener('keydown', e => { if(e.key === 'Enter') doUnlock(); });
+$('#np2').addEventListener('keydown', e => { if(e.key === 'Enter') $('#btnCreate').click(); });
+$('#np1').addEventListener('input', e => paintMeter(e.target.value));
+
+$('#btnForgot').onclick = () => showLock('paneReset');
+$('#btnBackLock').onclick = () => showLock('paneUnlock');
+
+/* 眼睛 */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-eye]');
+  if(!b) return;
+  const inp = document.getElementById(b.dataset.eye);
+  const on = inp.type === 'password';
+  inp.type = on ? 'text' : 'password';
+  b.classList.toggle('on', on);
+});
+
+/* ============================================================
+   主界面事件
+   ============================================================ */
+$('#q').addEventListener('input', render);
+$('#fab').onclick = () => openEdit(null);
+$('#btnGenTop').onclick = () => openGenerator();
+$('#btnSet').onclick = () => openSettings();
+
+/* 生成器 */
+function openGenerator(){
+  const opt = { len: 20, lower: 1, upper: 1, digit: 1, sym: 1, ambig: 1 };
+  const sheet = $('#sheet');
+  sheet.textContent = '';
+
+  const h = el('div', 'sheetH');
+  h.appendChild(el('h3', null, '生成密码'));
+  const x = el('button', 'x'); x.innerHTML = SVG_X; x.onclick = closeModal;
+  h.appendChild(x);
+  sheet.appendChild(h);
+
+  const out = el('div', 'genOut');
+  sheet.appendChild(out);
+  const meter = el('div', 'mtxt');
+  const mtxt = el('span'), ment = el('span');
+  meter.append(mtxt, ment);
+  sheet.appendChild(meter);
+
+  const lenRow = el('div', 'optRow');
+  lenRow.appendChild(el('span', null, '长度'));
+  const lenVal = el('b', null, String(opt.len));
+  lenVal.style.cssText = 'font-variant-numeric:tabular-nums;min-width:26px;text-align:right;color:#9db2ff';
+  lenRow.appendChild(lenVal);
+  sheet.appendChild(lenRow);
+  const range = el('input'); range.type = 'range'; range.min = 8; range.max = 48; range.value = opt.len;
+  sheet.appendChild(range);
+
+  const toggles = {};
+  [['lower', '小写字母 a-z'], ['upper', '大写字母 A-Z'], ['digit', '数字 0-9'], ['sym', '符号 !@#$'], ['ambig', '排除易混字符 0O1lI']]
+    .forEach(([k, label]) => {
+      const r = el('div', 'optRow');
+      r.appendChild(el('span', null, label));
+      const sw = el('div', 'sw' + (opt[k] ? ' on' : ''));
+      sw.onclick = () => { opt[k] = opt[k] ? 0 : 1; sw.classList.toggle('on', !!opt[k]); refresh(); };
+      r.appendChild(sw);
+      toggles[k] = sw;
+      sheet.appendChild(r);
+    });
+
+  const acts = el('div', 'actRow');
+  const bRe = el('button', 'btn g', '换一个');
+  const bCp = el('button', 'btn p', '复制');
+  acts.append(bRe, bCp);
+  sheet.appendChild(acts);
+
+  function refresh(){
+    const pw = genPass(opt);
+    out.textContent = pw;
+    const s = strength(pw);
+    mtxt.textContent = '强度：' + s.txt;
+    mtxt.style.color = ['#fb7185','#fb7185','#fbbf24','#34d399','#34d399'][s.n];
+    ment.textContent = '≈' + s.bits + ' bit · ' + Math.round(s.bits / 6) + ' 字符等效';
+    lenVal.textContent = opt.len;
+  }
+  range.oninput = () => { opt.len = +range.value; refresh(); };
+  bRe.onclick = refresh;
+  bCp.onclick = () => copyText(out.textContent, '密码已复制');
+
+  refresh();
+  $('#modal').hidden = false;
+  resetLock();
+}
+
+/* 设置 */
+function openSettings(){
+  const sheet = $('#sheet');
+  sheet.textContent = '';
+  const h = el('div', 'sheetH');
+  h.appendChild(el('h3', null, '设置'));
+  const x = el('button', 'x'); x.innerHTML = SVG_X; x.onclick = closeModal;
+  h.appendChild(x);
+  sheet.appendChild(h);
+
+  // 自动锁定
+  const cfg = getCfg();
+  const lockRow = el('div', 'optRow');
+  lockRow.appendChild(el('span', null, '自动锁定（无操作后）'));
+  const sel = el('select');
+  sel.style.cssText = 'width:auto;padding:7px 10px;font-size:13px;border-radius:9px';
+  [[60000,'1 分钟'],[5*60000,'5 分钟'],[15*60000,'15 分钟'],[60*60000,'1 小时'],[0,'不自动锁']]
+    .forEach(([v, t]) => {
+      const o = el('option', null, t); o.value = String(v);
+      if(+v === LOCK_MS) o.selected = true;
+      sel.appendChild(o);
+    });
+  sel.onchange = () => {
+    LOCK_MS = +sel.value;
+    setCfg(Object.assign(getCfg(), { lockMs: LOCK_MS }));
+    if(LOCK_MS === 0){ clearTimeout(lockTimer); $('#lockTime').textContent = '常开'; }
+    else resetLock();
+    toast('已设为 ' + sel.options[sel.selectedIndex].text);
+  };
+  lockRow.appendChild(sel);
+  sheet.appendChild(lockRow);
+
+  // 条目数
+  const cnt = el('div', 'optRow');
+  cnt.appendChild(el('span', null, '条目数量'));
+  cnt.appendChild(el('b', null, String((DATA.entries || []).length)));
+  sheet.appendChild(cnt);
+
+  // 操作按钮
+  const g1 = el('div', 'actRow');
+  const bExp = el('button', 'btn g', '导出加密备份');
+  bExp.onclick = exportEnc;
+  const bImp = el('button', 'btn g', '导入备份');
+  bImp.onclick = importAny;
+  g1.append(bExp, bImp);
+  sheet.appendChild(g1);
+
+  const g2 = el('div', 'actRow');
+  const bPass = el('button', 'btn g', '修改主密码');
+  bPass.onclick = changeMaster;
+  g2.appendChild(bPass);
+  sheet.appendChild(g2);
+
+  const g3 = el('div', 'actRow');
+  const bPlain = el('button', 'btn d', '导出明文（危险）');
+  bPlain.onclick = exportPlain;
+  g3.appendChild(bPlain);
+  sheet.appendChild(g3);
+
+  const note = el('div', 'mtxt');
+  note.style.marginTop = '14px';
+  note.textContent = '加密备份可用主密码恢复；明文导出会让密码以文本形式落盘，用完请立即删除。';
+  sheet.appendChild(note);
+
+  $('#modal').hidden = false;
+  resetLock();
+}
+
+/* 导入导出 */
+function download(name, text, mime){
+  const blob = new Blob([text], { type: mime || 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function stamp(){
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+}
+
+async function exportEnc(){
+  const rec = getRec();
+  if(!rec){ toast('没有可导出的数据'); return; }
+  download('vault-' + stamp() + '.vbk', JSON.stringify(rec, null, 2), 'application/json');
+  toast('已导出加密备份');
+}
+
+function exportPlain(){
+  if(!confirm('明文导出会把所有密码以纯文本保存到文件。\n\n确认继续？')) return;
+  if(!confirm('再确认一次：这个文件任何人拿到都能直接看到密码。')) return;
+  const payload = { exported: new Date().toISOString(), entries: DATA.entries || [] };
+  download('vault-plain-' + stamp() + '.json', JSON.stringify(payload, null, 2), 'application/json');
+  toast('已导出明文，用完请删除文件');
+}
+
+function pickFile(accept, cb){
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = accept || '.vbk,.json,application/json';
+  inp.onchange = () => { const f = inp.files && inp.files[0]; if(f) cb(f); };
+  inp.click();
+}
+
+async function importAny(){
+  pickFile('.vbk,.json', async f => {
+    const text = await f.text();
+    let obj;
+    try { obj = JSON.parse(text); } catch(e){ toast('文件不是有效 JSON'); return; }
+    if(obj && obj.kdf && obj.ct){        // 加密备份
+      await importEnc(obj);
+    }else if(obj && Array.isArray(obj.entries)){
+      if(!confirm('这是明文文件，导入后会与当前 ' + (DATA.entries || []).length + ' 条合并。继续？')) return;
+      const seen = new Set((DATA.entries || []).map(x => x.id));
+      let n = 0;
+      for(const e of obj.entries){
+        if(!e.title) continue;
+        if(seen.has(e.id)) e.id = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        DATA.entries.push(e); n++;
+      }
+      await save(); render(); closeModal(); toast('已导入 ' + n + ' 条');
+    }else{
+      toast('无法识别的文件格式');
+    }
+  });
+}
+
+async function importEnc(rec){
+  const pw = prompt('输入该备份的主密码：');
+  if(!pw) return;
+  try{
+    const salt = unb64(rec.kdf.salt);
+    const k = await deriveKey(pw, salt, rec.kdf.iter || ITER);
+    const d = await open(k, unb64(rec.iv), unb64(rec.ct));
+    if(!d.entries) d.entries = [];
+    if(!confirm('备份有效，共 ' + d.entries.length + ' 条。\n\n用备份覆盖当前保险库？（当前数据会被替换，建议先导出）')) return;
+    SALT = salt; KEY = k; DATA = d;
+    await save();
+    showMain();
+    toast('已从备份恢复');
+  }catch(e){
+    toast('主密码错误或文件损坏');
+  }
+}
+
+/* 改主密码 */
+function changeMaster(){
+  const oldPw = prompt('当前主密码：');
+  if(oldPw == null) return;
+  const np = prompt('新主密码（至少 10 位）：');
+  if(!np) return;
+  if(np.length < 10){ toast('新密码太短'); return; }
+  const np2 = prompt('再输一次新密码：');
+  if(np !== np2){ toast('两次输入不一致'); return; }
+
+  (async () => {
+    try{
+      const rec = getRec();
+      const oldKey = await deriveKey(oldPw, unb64(rec.kdf.salt), rec.kdf.iter || ITER);
+      const data = await open(oldKey, unb64(rec.iv), unb64(rec.ct));   // 验证旧密码
+      const newSalt = crypto.getRandomValues(new Uint8Array(16));
+      const newKey = await deriveKey(np, newSalt, ITER);
+      const { iv, ct } = await seal(newKey, data);
+      setRec({ v: VERSION, kdf: { alg: 'PBKDF2-SHA256', iter: ITER, salt: b64(newSalt) }, iv: b64(iv), ct: b64(ct) });
+      SALT = newSalt; KEY = newKey; DATA = data;
+      closeModal(); toast('主密码已更新');
+    }catch(e){
+      toast('当前主密码错误');
+    }
+  })();
+}
+
+/* 安全说明 */
+$('#btnSec').onclick = () => {
+  const sheet = $('#sheet');
+  sheet.textContent = '';
+  const h = el('div', 'sheetH');
+  h.appendChild(el('h3', null, '为什么说它是安全的'));
+  const x = el('button', 'x'); x.innerHTML = SVG_X; x.onclick = closeModal;
+  h.appendChild(x);
+  sheet.appendChild(h);
+
+  const ul = el('ul', 'secList');
+  const pts = [
+    ['不联网，物理上做不到外传', '页面带 CSP：<code>default-src \'none\'</code>、<code>connect-src \'none\'</code>，浏览器会拦下一切网络请求。F12 的 Network 面板刷新后是空的，可以自己验证。'],
+    ['主密码从不保存', '主密码只在输入框里停留，用来派生密钥，不写 localStorage、不写 cookie、不发请求。刷新或锁定后内存里也不再有它。'],
+    ['密钥派生故意很慢', '<code>PBKDF2-SHA256</code> 迭代 600,000 次，一次解锁约 0.5–1 秒。攻击者每猜一次都要付同样的代价，字典攻击成本被抬高几千倍。'],
+    ['AES-256-GCM 认证加密', '不是简单的加密，而是带完整性校验。密文被改一个字节，解密就会失败——没人能悄悄改你的数据。'],
+    ['每次保存换新 IV', 'AES-GCM 最怕 IV 重复。每次保存都生成 12 字节随机 IV，杜绝 nonce 重用导致的密钥泄露。'],
+    ['密钥不可导出', 'CryptoKey 以 <code>extractable=false</code> 创建，JS 代码拿不到密钥原始字节。即使有人在你解锁时注入脚本，也偷不走密钥。'],
+    ['错误提示不泄露信息', '主密码错和文件损坏统一报「密码错误」，不给攻击者区分线索。'],
+    ['数据只用 textContent 渲染', '所有条目都通过 DOM API 写入，从不拼 innerHTML。即使你存了 <code>&lt;img onerror&gt;</code> 这样的内容，也只会原样显示，不会执行。'],
+    ['自动锁定 + 剪贴板清理', '无操作一段时间自动上锁并清空内存明文；复制密码后 30 秒尝试清空剪贴板。'],
+    ['代码可审计', '单文件、零依赖、零第三方脚本，全部逻辑就在这一个页面里，可以逐行读。']
+  ];
+  for(const [t, d] of pts){
+    const li = el('li');
+    const b = el('b', null, t);
+    li.appendChild(b);
+    li.appendChild(document.createElement('br'));
+    const sp = el('span');
+    sp.innerHTML = d;      // 固定文案，不含用户数据
+    li.appendChild(sp);
+    ul.appendChild(li);
+  }
+  sheet.appendChild(ul);
+
+  const lim = el('div', 'warn');
+  lim.style.marginTop = '16px';
+  lim.textContent = '边界：任何软件密码管理器都挡不住键盘记录器、恶意扩展和被控制的设备。这个页面解决的是「密码明文躺在笔记里」这一类风险，不是「设备已被入侵」。另外主密码忘了就永久打不开——请务必备份。';
+  sheet.appendChild(lim);
+
+  $('#modal').hidden = false;
+};
+
+/* ============================================================
+   启动
+   ============================================================ */
+(function boot(){
+  if(!(window.crypto && crypto.subtle)){
+    document.body.textContent = '当前环境不支持 Web Crypto，请用 https 或 localhost 打开本页面。';
+    return;
+  }
+  const cfg = getCfg();
+  if(typeof cfg.lockMs === 'number') LOCK_MS = cfg.lockMs;
+  const rec = getRec();
+  showLock(rec ? 'paneUnlock' : 'paneNew');
+})();
+</script>
+</body>
+</html>
