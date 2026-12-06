@@ -1,0 +1,14 @@
+{
+  "name": "保险库",
+  "short_name": "保险库",
+  "description": "本地加密密码管理器：AES-256-GCM + PBKDF2，不联网",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07080d",
+  "theme_color": "#07080d",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
