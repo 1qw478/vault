@@ -180,11 +180,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
   background:#fff;margin-top:-7.5px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 
 /* toast */
-#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-10px);
+#toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.94);
   background:rgba(28,32,46,.97);border:1px solid var(--line2);color:var(--tx);
-  padding:9px 16px;border-radius:99px;font-size:12.5px;z-index:300;opacity:0;
-  transition:.24s;pointer-events:none;white-space:nowrap;box-shadow:0 10px 30px -10px rgba(0,0,0,.9)}
-#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  padding:10px 18px;border-radius:99px;font-size:12.5px;z-index:300;opacity:0;
+  transition:.22s;pointer-events:none;white-space:nowrap;
+  box-shadow:0 14px 40px -12px rgba(0,0,0,.95);backdrop-filter:blur(10px)}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
 /* 安全说明 */
 .secList{font-size:12.5px;color:#a6abc1;line-height:1.75}
